@@ -1,0 +1,30 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: TwitchGoblin
+Label: TwitchGoblin
+Suite: stable
+Codename: stable
+Date: Thu, 24 Dec 2026 08:07:54 GMT
+Architectures: amd64
+Components: main
+Description: TwitchGoblin packages
+MD5Sum:
+ e89e22d6503198240e11ff8900c02782              923 main/binary-amd64/Packages
+ 4c6092730b4ef80aab88bf1357276929              607 main/binary-amd64/Packages.gz
+ 2de13899b1c6678e7233245ff8e9435e              692 main/binary-amd64/Packages.xz
+SHA1:
+ 54da59a21a86f8c29f872bd56d39f2ff4749b854              923 main/binary-amd64/Packages
+ be2e6a7ef204ee9d5f8df2287b75b8d2b50a372d              607 main/binary-amd64/Packages.gz
+ 8c57b5ae4a3aae06a1fc8091d5f2735bae5f84db              692 main/binary-amd64/Packages.xz
+SHA256:
+ 4ec3ed49b812c5dc2fa32482926f72902b9902473fe7c612aee4e7e9b96f481b              923 main/binary-amd64/Packages
+ b688a49f5bf8916bd5718b0db907080fa00a27077a407122f89d401a1e48b052              607 main/binary-amd64/Packages.gz
+ 1d4169f79afb581fe0f8e9c118c478af71c526e18b60416da53b660cc0203bdc              692 main/binary-amd64/Packages.xz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQRaFm5W51m66/rIwH7yY7Wb2oZF5QUCayzS2gAKCRDyY7Wb2oZF
+5X66AQDkQ1v2/ZWDxaQjcm+o4uW/6yRX/v9ue7OcEPJi7i19kQD/TJ/DTf1CWh3F
+RPH+LwioooWlQxm5SCgiFNyD+kWMrQM=
+=J5sw
+-----END PGP SIGNATURE-----

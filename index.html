@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwitchGoblin: earn Twitch and Kick drops while you do something else</title>
+<meta name="description" content="TwitchGoblin watches streams for you, claims drops and channel points, and keeps a record of what you earned. Free for Windows and Linux.">
+<link rel="icon" href="/brand/twitchgoblin/icon/favicon.ico">
+<!-- The app's own brand kit, in the app's own order, so the page is the
+     same colours, type, buttons and cards as the panel. -->
+<link rel="stylesheet" href="/brand/twitchgoblin/theme/theme.css">
+<link rel="stylesheet" href="/brand/twitchgoblin/template/fonts.css">
+<link rel="stylesheet" href="/brand/twitchgoblin/template/tokens.css">
+<link rel="stylesheet" href="/brand/twitchgoblin/template/base.css">
+<link rel="stylesheet" href="/brand/twitchgoblin/template/components.css">
+<link rel="stylesheet" href="/brand/twitchgoblin/template/layout.css">
+<style>
+  /* The app turns body text white on the dark page; so does this. */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #ffffff; } }
+  :root[data-theme="dark"] { --ink: #ffffff; }
+
+  .bk-only-dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .bk-only-light { display: none; }
+    :root:not([data-theme="light"]) .bk-only-dark { display: inline; }
+  }
+  :root[data-theme="light"] .bk-only-light { display: inline; }
+  :root[data-theme="light"] .bk-only-dark { display: none; }
+
+  /* The kit sets the lockup to 28px; the page header can carry a bigger one. */
+  :root { --header-h: 74px; --good: #3fcf66; }
+  .bk-brand img.bk-logo { height: 49px; width: auto; }
+  @media (max-width: 560px) { :root { --header-h: 64px; } .bk-brand img.bk-logo { height: 40px; } }
+
+  .bk-header nav { margin-inline-start: auto; display: flex; gap: var(--s-2); }
+  .bk-header nav a { display: inline-flex; align-items: center; gap: 7px; color: var(--mute); text-decoration: none; font-weight: 700; padding: 6px 12px; border-radius: var(--r-pill); }
+  .bk-header nav a:hover { color: var(--accent); background: var(--hover); }
+  .bk-header nav .os { width: 18px; height: 18px; flex: none; }
+  @media (max-width: 720px) { .bk-header nav a:first-child, .bk-header nav a:nth-child(2) { display: none; } }
+  .btn .os { width: 22px; height: 22px; flex: none; }
+
+  .tg-wrap { max-width: 1040px; margin: 0 auto; padding: 0 var(--s-5); }
+  section { padding: var(--s-8) 0 0; }
+  section > .tg-wrap > h2, .tg-title { font-size: clamp(30px, 4.4vw, 46px); margin: 0 0 var(--s-2); }
+  .tg-sub { color: var(--mute); margin: 0 0 var(--s-6); max-width: 60ch; font-size: 17px; }
+  .tg-kicker { display: inline-block; font: 800 13px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--s-3); }
+
+  /* ---- the opening ---- */
+  .tg-top { position: relative; padding: 72px 0 56px; overflow: hidden; }
+  .tg-top::before, .tg-top::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; filter: blur(70px); }
+  .tg-top::before { width: 520px; height: 520px; left: -140px; top: -120px; background: color-mix(in srgb, var(--brand) 34%, transparent); }
+  .tg-top::after { width: 440px; height: 440px; right: -120px; top: 60px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .tg-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(color-mix(in srgb, var(--brand) 14%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--brand) 14%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px; -webkit-mask-image: radial-gradient(70% 80% at 50% 20%, #000, transparent 75%); mask-image: radial-gradient(70% 80% at 50% 20%, #000, transparent 75%); }
+  .tg-split { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--s-7); align-items: center; }
+  @media (max-width: 900px) { .tg-split { grid-template-columns: 1fr; } .tg-top { padding-top: 48px; } }
+  .tg-top h1 { font-size: clamp(44px, 7vw, 82px); line-height: 1; letter-spacing: -.02em; margin: 0 0 var(--s-4); }
+  .tg-top h1 em { font-style: normal; color: #b58bff; text-shadow: 0 0 40px color-mix(in srgb, var(--brand) 60%, transparent); }
+  :root[data-theme="light"] .tg-top h1 em { color: #6e0cf3; text-shadow: none; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .tg-top h1 em { color: #6e0cf3; text-shadow: none; } }
+  .tg-lead { font-size: 19px; color: var(--ink); opacity: .86; max-width: 52ch; margin: 0 0 var(--s-5); }
+  .tg-cta { display: flex; gap: var(--s-3); flex-wrap: wrap; }
+  .tg-cta .btn { min-height: 52px; padding: 0 var(--s-5); font-size: 17px; border-radius: var(--r-lg); }
+  .tg-ver { margin-top: var(--s-4); color: var(--mute); font-size: var(--fs-sm); }
+  .tg-pills { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-4); }
+  .tg-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--r-pill); font-weight: 800; font-size: 14px; border: 1px solid var(--line-tint); background: var(--card); }
+  .tg-pill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .tg-pill.tw i { background: #9146ff; } .tg-pill.ki i { background: #53fc18; }
+
+  /* ---- the panel, drawn: invented games and numbers, nothing of anyone's ---- */
+  .tg-app { position: relative; background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-lg); box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--brand) 55%, transparent), var(--edge); overflow: hidden; transform: rotate(1.2deg); }
+  .tg-app::after { content: ""; position: absolute; left: 0; right: 0; top: 46px; height: 2px; background: linear-gradient(90deg, var(--brand), var(--accent) 60%, transparent); }
+  .tg-bar { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-bottom: 1px solid var(--line-tint); }
+  .tg-bar img { height: 26px; width: auto; }
+  .tg-live { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; font: 700 13px var(--font); color: var(--mute); }
+  .tg-live b { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); animation: tg-pulse 2s infinite; }
+  @keyframes tg-pulse { 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .tg-ekg { display: block; width: 100%; height: 54px; padding: 8px 14px 0; }
+  .tg-ekg path { fill: none; stroke: var(--good); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: tg-draw 3.2s linear infinite; }
+  @keyframes tg-draw { to { stroke-dashoffset: 0; } }
+  .tg-rows { padding: 6px 14px 16px; display: grid; gap: 10px; }
+  .tg-row { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px; padding: 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 8%, transparent); border: 1px solid var(--line-tint); }
+  .tg-box { width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; font: 800 16px var(--font-display); color: #fff; }
+  .tg-row b { display: block; font-size: 15px; line-height: 1.2; }
+  .tg-row small { color: var(--mute); font-size: 12.500px; }
+  .tg-meter { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--mute) 25%, transparent); margin-top: 6px; overflow: hidden; }
+  .tg-meter span { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+  .tg-tag { font: 800 12px var(--font); padding: 4px 10px; border-radius: 99px; color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .tg-tag.q { color: var(--mute); background: color-mix(in srgb, var(--mute) 16%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .tg-ekg path, .tg-live b { animation: none; stroke-dashoffset: 0; } }
+
+  /* ---- the facts ---- */
+  .tg-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); padding: var(--s-5); margin-top: var(--s-7); background: var(--card); border: 1px solid var(--line-tint); border-radius: var(--r-lg); box-shadow: var(--edge), var(--shadow-1); }
+  @media (max-width: 760px) { .tg-facts { grid-template-columns: repeat(2, 1fr); } }
+  .tg-fact { text-align: center; }
+  .tg-fact b { display: block; font: 800 34px/1.1 var(--font-display); color: var(--accent); }
+  .tg-fact span { color: var(--mute); font-size: 14px; }
+
+  /* ---- how it works ---- */
+  .tg-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); }
+  @media (max-width: 820px) { .tg-three { grid-template-columns: 1fr; } }
+  .tg-step { position: relative; padding: var(--s-5); padding-top: var(--s-6); background: var(--card); border: 1px solid var(--line-tint); border-radius: var(--r-lg); overflow: hidden; }
+  .tg-step .n { position: absolute; right: 14px; top: -6px; font: 800 96px/1 var(--font-display); color: color-mix(in srgb, var(--brand) 14%, transparent); }
+  .tg-step h3 { font-size: 24px; margin-bottom: var(--s-2); position: relative; }
+  .tg-step p { margin: 0; color: var(--mute); position: relative; }
+
+  /* ---- what it does ---- */
+  .tg-feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: var(--s-4); }
+  .tg-feat { display: flex; gap: var(--s-4); padding: var(--s-5); background: var(--card); border: 1px solid var(--line-tint); border-radius: var(--r-lg); transition: border-color var(--t-med), translate var(--t-med); }
+  .tg-feat:hover { border-color: var(--line-strong); translate: 0 -3px; }
+  .tg-ic { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--brand) 16%, transparent); }
+  .tg-ico { width: 26px; height: 26px; }
+  .tg-feat h3 { font-size: 21px; margin-bottom: 4px; }
+  .tg-feat p { margin: 0; color: var(--mute); }
+
+  /* ---- installing ---- */
+  .tg-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: start; }
+  @media (max-width: 900px) { .tg-two { grid-template-columns: 1fr; } }
+  .tg-two > * { min-width: 0; }
+  .tg-os pre { max-width: 100%; }
+  .tg-os { padding: var(--s-5); background: var(--card); border: 1px solid var(--line-tint); border-radius: var(--r-lg); box-shadow: var(--edge), var(--shadow-1); }
+  .tg-os header { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+  .tg-os header .os { width: 40px; height: 40px; flex: none; color: var(--accent); }
+  .tg-os h2 { font-size: 30px; margin: 0; }
+  .tg-os header small { display: block; color: var(--mute); }
+  .how { counter-reset: s; list-style: none; padding: 0; margin: 0 0 var(--s-4); display: grid; gap: var(--s-3); }
+  .how li { counter-increment: s; position: relative; padding: var(--s-3) var(--s-3) var(--s-3) 56px; border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 7%, transparent); color: var(--mute); }
+  .how li::before { content: counter(s); position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font: 800 17px var(--font-display); color: var(--on-brand); background: var(--brand); }
+  .how b { color: var(--ink); }
+  pre { margin: 0 0 var(--s-3); padding: var(--s-4); overflow: auto; background: color-mix(in srgb, var(--page) 70%, #000); color: var(--ink); border: 1px solid var(--line-tint); border-radius: var(--r-md); font: 12.500px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  code { font: 12.500px ui-monospace, SFMono-Regular, Consolas, monospace; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--brand) 14%, transparent); }
+  .tg-note { color: var(--mute); margin: 0; font-size: 15px; }
+
+  /* ---- questions ---- */
+  .tg-faq { display: grid; gap: var(--s-3); max-width: 780px; }
+  .tg-faq details { background: var(--card); border: 1px solid var(--line-tint); border-radius: var(--r-md); padding: 0 var(--s-4); }
+  .tg-faq details[open] { border-color: var(--line-strong); }
+  .tg-faq summary { cursor: pointer; list-style: none; padding: var(--s-4) 0; font: 800 19px var(--font-display); display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+  .tg-faq summary::-webkit-details-marker { display: none; }
+  .tg-faq summary::after { content: "+"; font: 700 24px var(--font); color: var(--accent); transition: rotate var(--t-med); }
+  .tg-faq details[open] summary::after { rotate: 45deg; }
+  .tg-faq p { margin: 0 0 var(--s-4); color: var(--mute); }
+
+  /* ---- the end ---- */
+  .tg-final { margin-top: var(--s-8); padding: var(--s-7) var(--s-5); text-align: center; border-radius: var(--r-xl); border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--brand) 14%, var(--card)); position: relative; overflow: hidden; }
+  .tg-final h2 { font-size: clamp(30px, 5vw, 52px); margin-bottom: var(--s-4); }
+  .tg-final .tg-cta { justify-content: center; }
+  footer.tg-foot { margin-top: var(--s-8); padding: var(--s-5) 0 var(--s-7); border-top: 1px solid var(--line-tint); color: var(--mute); font-size: var(--fs-sm); text-align: center; position: relative; }
+  footer.tg-foot a { color: var(--accent); }
+  footer.tg-foot::before { content: ""; position: absolute; left: 50%; top: -1px; translate: -50% 0; width: 240px; height: 2px; background: linear-gradient(90deg, transparent, var(--brand), var(--accent), transparent); }
+
+  /* lurkloot credit: its own icon, and its name in the font its site uses. */
+  @font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap;
+    src: url("/credits/geist-latin-wght-normal.woff2") format("woff2"); }
+  .credit { display: flex; align-items: center; justify-content: center; gap: var(--s-4); flex-wrap: wrap; margin: 0 auto var(--s-5); padding: var(--s-4) var(--s-5); max-width: 640px; text-align: left; background: var(--card); border: 1px solid var(--line-tint); border-radius: var(--r-lg); }
+  .credit img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+  .credit .name { font: 700 22px/1.1 "Geist", system-ui, sans-serif; letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+  .credit .name:hover { color: var(--accent); }
+  .credit p { margin: 2px 0 0; font-size: var(--fs-sm); }
+  .credit div { flex: 1 1 260px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tg-top .tg-split > * { animation: tg-rise .7s both; } .tg-top .tg-split > *:nth-child(2) { animation-delay: .15s; }
+    @keyframes tg-rise { from { opacity: 0; translate: 0 18px; } }
+  }
+</style>
+</head>
+<body>
+
+<header class="bk-header">
+  <a class="bk-brand" href="/" aria-label="TwitchGoblin">
+    <img class="bk-logo bk-only-light" height="44" alt="TwitchGoblin"
+         src="/brand/twitchgoblin/lockup/lockup-horizontal-two-tone-duo-black.svg">
+    <img class="bk-logo bk-only-dark" height="44" alt="" aria-hidden="true"
+         src="/brand/twitchgoblin/lockup/lockup-horizontal-two-tone-duo-white.svg">
+  </a>
+  <nav aria-label="Page">
+    <a href="#features"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .8-1 1.700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.200" fill="currentColor"/></svg>What it does</a>
+    <a href="#windows"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>Windows</a>
+    <a href="#linux"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.2" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><ellipse cx="15.8" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><path d="M12 2c-2.6 0-4 2.1-4 4.9 0 1.3-.4 2.2-1.2 3.4C5.6 12 4.5 14 4.5 16.3c0 2.200 1.500 3.800 3.600 4.200h7.800c2.100-.4 3.600-2 3.600-4.200 0-2.300-1.100-4.300-2.300-6C16.400 9.100 16 8.200 16 6.900 16 4.100 14.600 2 12 2z" fill="#24242c" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/><ellipse cx="12" cy="15.200" rx="3.400" ry="4.600" fill="#fff"/><circle cx="10.300" cy="6.400" r="1.050" fill="#fff"/><circle cx="13.700" cy="6.400" r="1.050" fill="#fff"/><circle cx="10.300" cy="6.500" r=".5" fill="#111"/><circle cx="13.700" cy="6.500" r=".5" fill="#111"/><path fill="#f5a623" d="M10.300 8c.5-.6 3-.6 3.400 0 .3.400-.1 1-.7 1.300-.7.400-1.400.4-2 0-.6-.3-.9-.9-.7-1.300z"/></svg>Linux</a>
+  </nav>
+</header>
+
+<main>
+  <div class="tg-top">
+    <div class="tg-grid"></div>
+    <div class="tg-wrap tg-split">
+      <div>
+        <div class="tg-pills"><span class="tg-pill tw"><i></i>Twitch</span><span class="tg-pill ki"><i></i>Kick</span></div>
+        <h1>Earn drops while you <em>do something else</em></h1>
+        <p class="tg-lead">TwitchGoblin watches Twitch and Kick for you in the background, claims drops and bonus points the moment they are ready, and shows what you have earned in one place.</p>
+        <div class="tg-cta">
+          <a class="btn primary" id="dl-win" href="https://github.com/gbsnsgrckr/TwitchGoblin_Releases/releases/latest"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>Download for Windows</a>
+          <a class="btn" href="#linux"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.2" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><ellipse cx="15.8" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><path d="M12 2c-2.6 0-4 2.1-4 4.9 0 1.3-.4 2.2-1.2 3.4C5.6 12 4.5 14 4.5 16.3c0 2.200 1.500 3.800 3.600 4.200h7.800c2.100-.4 3.600-2 3.600-4.200 0-2.300-1.100-4.300-2.300-6C16.400 9.100 16 8.200 16 6.900 16 4.100 14.600 2 12 2z" fill="#24242c" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/><ellipse cx="12" cy="15.200" rx="3.400" ry="4.600" fill="#fff"/><circle cx="10.300" cy="6.400" r="1.050" fill="#fff"/><circle cx="13.700" cy="6.400" r="1.050" fill="#fff"/><circle cx="10.300" cy="6.500" r=".5" fill="#111"/><circle cx="13.700" cy="6.500" r=".5" fill="#111"/><path fill="#f5a623" d="M10.300 8c.5-.6 3-.6 3.400 0 .3.400-.1 1-.7 1.300-.7.400-1.400.4-2 0-.6-.3-.9-.9-.7-1.300z"/></svg>Install on Linux</a>
+        </div>
+        <div class="tg-ver" id="ver">Free. Windows 10 and 11, and Debian, Ubuntu and Mint.</div>
+      </div>
+
+      <div class="tg-app" aria-hidden="true">
+        <div class="tg-bar">
+          <img class="bk-only-light" alt="" src="/brand/twitchgoblin/lockup/lockup-horizontal-two-tone-duo-black.svg">
+          <img class="bk-only-dark" alt="" src="/brand/twitchgoblin/lockup/lockup-horizontal-two-tone-duo-white.svg">
+          <span class="tg-live"><b></b>Crediting watch time</span>
+        </div>
+        <svg class="tg-ekg" viewBox="0 0 520 46" preserveAspectRatio="none"><path d="M0 28 H70 L82 28 L92 8 L104 40 L114 28 H190 L200 28 L210 10 L222 40 L232 28 H310 L320 28 L330 8 L342 40 L352 28 H430 L440 28 L450 10 L462 40 L472 28 H520"/></svg>
+        <div class="tg-rows">
+          <div class="tg-row"><div class="tg-box" style="background:#6b3fd4">W</div><div><b>Warframe</b><small>Twitch drop · 4 of 6 earned</small><div class="tg-meter"><span style="width:68%"></span></div></div><span class="tg-tag">Watching</span></div>
+          <div class="tg-row"><div class="tg-box" style="background:#c2410c">R</div><div><b>Rust</b><small>Kick drop · 95 min left</small><div class="tg-meter"><span style="width:41%"></span></div></div><span class="tg-tag">Watching</span></div>
+          <div class="tg-row"><div class="tg-box" style="background:#0f766e">D</div><div><b>Dark and Darker</b><small>Queued next</small><div class="tg-meter"><span style="width:0"></span></div></div><span class="tg-tag q">Up next</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tg-wrap">
+      <div class="tg-facts">
+        <div class="tg-fact"><b>2</b><span>platforms: Twitch and Kick</span></div>
+        <div class="tg-fact"><b>24/7</b><span>runs quietly in the background</span></div>
+        <div class="tg-fact"><b>0</b><span>accounts with us. Logins stay on your PC</span></div>
+        <div class="tg-fact"><b>Free</b><span>for Windows and Linux</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="tg-wrap">
+      <span class="tg-kicker">How it works</span>
+      <h2 class="tg-title">Set it up once</h2>
+      <p class="tg-sub">Three steps, and then it looks after itself.</p>
+      <div class="tg-three">
+        <div class="tg-step"><span class="n">1</span><h3>Install</h3><p>One installer on Windows, or three commands on Linux. Everything it needs comes with it.</p></div>
+        <div class="tg-step"><span class="n">2</span><h3>Link your accounts</h3><p>Sign in to Twitch and Kick once, inside the app, and pick the games you care about.</p></div>
+        <div class="tg-step"><span class="n">3</span><h3>Leave it running</h3><p>It watches, claims and keeps score. Updates install themselves, so there is nothing to look after.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="tg-wrap">
+      <span class="tg-kicker">What it does</span>
+      <h2 class="tg-title">Everything you would do by hand</h2>
+      <p class="tg-sub">Without keeping a stream open in a tab.</p>
+      <div class="tg-feats">
+        <div class="tg-feat"><span class="tg-ic"><svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><h3>Farms in the background</h3><p>Watches eligible streams for you, so drop progress and channel points keep building while you work, play or sleep.</p></div></div>
+        <div class="tg-feat"><span class="tg-ic"><svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2.5 0-4-1-4-2.5S9.500 3 11 4c.8.5 1 1.700 1 4zM12 8c2.500 0 4-1 4-2.500S14.500 3 13 4c-.8.500-1 1.700-1 4z"/></svg></span><div><h3>Claims for you</h3><p>Drops and bonus points are claimed the moment they are ready, so nothing expires unnoticed.</p></div></div>
+        <div class="tg-feat"><span class="tg-ic"><svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.500" cy="6" r="1"/><circle cx="3.500" cy="12" r="1"/><circle cx="3.500" cy="18" r="1"/></svg></span><div><h3>Your games, in your order</h3><p>Browse what is running, put the games you want first and mark the ones to avoid.</p></div></div>
+        <div class="tg-feat"><span class="tg-ic"><svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.500-7 4 14 2.500-7H22"/></svg></span><div><h3>Remembers what you earned</h3><p>Optional recording keeps a history of credited minutes and drops, so you can look back later.</p></div></div>
+        <div class="tg-feat"><span class="tg-ic"><svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><h3>Stays on your computer</h3><p>Your Twitch and Kick logins and settings live on your own machine. Nothing is sent to us.</p></div></div>
+        <div class="tg-feat"><span class="tg-ic"><svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.500-3.500M4 4v4h4M4 13a8 8 0 0 0 14.500 3.500M20 20v-4h-4"/></svg></span><div><h3>Keeps itself current</h3><p>Windows installs new versions on its own. On Linux they arrive with your normal system updates.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="tg-wrap">
+      <span class="tg-kicker">Get it</span>
+      <h2 class="tg-title">Pick your system</h2>
+      <p class="tg-sub">Both are free and take a couple of minutes.</p>
+      <div class="tg-two">
+        <div class="tg-os" id="windows">
+          <header><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg><div><h2>Windows</h2><small>Windows 10 and 11, 64-bit</small></div></header>
+          <ol class="how">
+            <li><b>Download and run the installer.</b> One file, everything is included.</li>
+            <li><b>If Windows says "Windows protected your PC",</b> choose <b>More info</b>, then <b>Run anyway</b>. It appears because the installer is not code-signed yet.</li>
+            <li><b>If Windows Firewall asks about "index",</b> choose <b>Allow access</b>. It is part of the farming engine.</li>
+            <li><b>Open TwitchGoblin and link Twitch and Kick</b> when asked.</li>
+          </ol>
+          <a class="btn primary" id="dl-win2" href="https://github.com/gbsnsgrckr/TwitchGoblin_Releases/releases/latest"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>Download for Windows</a>
+        </div>
+
+        <div class="tg-os" id="linux">
+          <header><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.2" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><ellipse cx="15.8" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><path d="M12 2c-2.6 0-4 2.1-4 4.9 0 1.3-.4 2.2-1.2 3.4C5.6 12 4.5 14 4.5 16.3c0 2.200 1.500 3.800 3.600 4.200h7.800c2.100-.4 3.600-2 3.600-4.200 0-2.300-1.100-4.300-2.300-6C16.400 9.100 16 8.200 16 6.900 16 4.100 14.600 2 12 2z" fill="#24242c" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/><ellipse cx="12" cy="15.200" rx="3.400" ry="4.600" fill="#fff"/><circle cx="10.300" cy="6.400" r="1.050" fill="#fff"/><circle cx="13.700" cy="6.400" r="1.050" fill="#fff"/><circle cx="10.300" cy="6.500" r=".5" fill="#111"/><circle cx="13.700" cy="6.500" r=".5" fill="#111"/><path fill="#f5a623" d="M10.300 8c.5-.6 3-.6 3.400 0 .3.400-.1 1-.7 1.300-.7.400-1.400.4-2 0-.6-.3-.9-.9-.7-1.300z"/></svg><div><h2>Linux</h2><small>Debian, Ubuntu and Mint, 64-bit</small></div></header>
+          <p class="tg-note" style="margin-bottom:var(--s-3)">Add the repository once, then install it like any other package. Nothing else needs installing first.</p>
+<pre>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://twitchgoblin.blackcanyonsoftware.com/twitchgoblin.gpg \
+  | sudo tee /etc/apt/keyrings/twitchgoblin.gpg &gt;/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/twitchgoblin.gpg] https://twitchgoblin.blackcanyonsoftware.com stable main" \
+  | sudo tee /etc/apt/sources.list.d/twitchgoblin.list
+sudo apt update
+sudo apt install twitchgoblin</pre>
+          <p class="tg-note">Start it from your applications menu, or run <code>twitchgoblin</code>. New versions arrive with <code>sudo apt update &amp;&amp; sudo apt upgrade</code>. Your settings are kept in <code>~/.local/share/twitchgoblin</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="tg-wrap">
+      <span class="tg-kicker">Questions</span>
+      <h2 class="tg-title">Good to know</h2>
+      <div class="tg-faq" style="margin-top:var(--s-5)">
+        <details><summary>Does it cost anything?</summary><p>No. TwitchGoblin is free to download and use.</p></details>
+        <details><summary>Where do my logins go?</summary><p>They stay on your own computer, in a folder only you can read, and are only ever sent to Twitch and Kick, the way your browser would. Nothing is sent to us.</p></details>
+        <details><summary>Why does Windows warn me about the installer?</summary><p>The installer is not code-signed yet, so Windows SmartScreen does not recognise it. Choose "More info", then "Run anyway". The installer's checksum is published with every release if you want to verify it.</p></details>
+        <details><summary>How do updates work?</summary><p>On Windows the app installs new versions by itself, and you can switch that off in Settings. On Linux they come with the usual <code>apt upgrade</code>.</p></details>
+        <details><summary>What is running behind it?</summary><p>The farming engine is Lurkloot, an open-source project, patched and wrapped in TwitchGoblin's own panel. It is credited below.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="tg-wrap">
+    <div class="tg-final">
+      <h2>Stop babysitting streams</h2>
+      <div class="tg-cta">
+        <a class="btn primary" id="dl-win3" href="https://github.com/gbsnsgrckr/TwitchGoblin_Releases/releases/latest"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>Download for Windows</a>
+        <a class="btn" href="#linux"><svg class="os" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.2" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><ellipse cx="15.8" cy="20.6" rx="3.2" ry="1.5" fill="#f5a623"/><path d="M12 2c-2.6 0-4 2.1-4 4.9 0 1.3-.4 2.2-1.2 3.4C5.6 12 4.5 14 4.5 16.3c0 2.200 1.500 3.800 3.600 4.200h7.800c2.100-.4 3.600-2 3.600-4.200 0-2.300-1.100-4.300-2.300-6C16.400 9.100 16 8.200 16 6.900 16 4.100 14.600 2 12 2z" fill="#24242c" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/><ellipse cx="12" cy="15.200" rx="3.400" ry="4.600" fill="#fff"/><circle cx="10.300" cy="6.400" r="1.050" fill="#fff"/><circle cx="13.700" cy="6.400" r="1.050" fill="#fff"/><circle cx="10.300" cy="6.500" r=".5" fill="#111"/><circle cx="13.700" cy="6.500" r=".5" fill="#111"/><path fill="#f5a623" d="M10.300 8c.5-.6 3-.6 3.400 0 .3.400-.1 1-.7 1.300-.7.400-1.400.4-2 0-.6-.3-.9-.9-.7-1.300z"/></svg>Install on Linux</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="tg-foot">
+  <div class="tg-wrap">
+    <div class="credit">
+      <a href="https://github.com/jamezrin/lurkloot"><img src="/credits/lurkloot-logo.png" alt="Lurkloot icon"></a>
+      <div>
+        <a class="name" href="https://github.com/jamezrin/lurkloot">Lurkloot</a>
+        <p>The farming engine inside TwitchGoblin is a patched copy of <a href="https://github.com/jamezrin/lurkloot">lurkloot-cli</a> by jamezrin, used under the GPL-3.0 licence. Source and <a href="https://lurkloot.jamezrin.com">website</a> are theirs.</p>
+      </div>
+    </div>
+    <p>TwitchGoblin by Black Canyon Software. Not affiliated with Twitch, Kick or Lurkloot.</p>
+    <p><a href="https://github.com/gbsnsgrckr/TwitchGoblin_Releases/releases">All releases</a></p>
+  </div>
+</footer>
+
+<script>
+// Point the Windows buttons at the newest installer, and show the version.
+fetch("https://api.github.com/repos/gbsnsgrckr/TwitchGoblin_Releases/releases/latest")
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (rel) {
+    if (!rel || !rel.assets) return;
+    rel.assets.forEach(function (a) {
+      if (/^TwitchGoblin-Setup-.*\.exe$/.test(a.name)) {
+        ["dl-win", "dl-win2", "dl-win3"].forEach(function (id) {
+          document.getElementById(id).href = a.browser_download_url;
+        });
+      }
+    });
+    document.getElementById("ver").textContent =
+      "Version " + rel.tag_name.replace(/^v/, "") + " · Free · Windows 10 and 11, and Debian, Ubuntu and Mint";
+  })
+  .catch(function () {});
+</script>
+</body>
+</html>
